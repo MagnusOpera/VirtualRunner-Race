@@ -1,0 +1,23 @@
+name: Verify PR admission
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions: {}
+jobs:
+  verify:
+    runs-on: virtualrunner-macos
+    timeout-minutes: 4
+    steps:
+      - name: Confirm same-repository guest
+        shell: bash
+        env:
+          SOURCE_ID: ${{ github.event.pull_request.head.repo.id }}
+          BASE_ID: ${{ github.event.pull_request.base.repo.id }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_ID"
+          test "$SOURCE_ID" = "$BASE_ID"
+          test "$(uname -m)" = arm64
+          test "$(id -un)" = builder
+          test "$(sysctl -n hw.model | cut -c1-10)" = VirtualMac
+          echo "Verified same-repository pull request in a macOS VM."
